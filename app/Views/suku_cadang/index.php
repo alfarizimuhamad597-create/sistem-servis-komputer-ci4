@@ -20,7 +20,7 @@
                 </tr>
             </thead>
             <tbody>
-                <?php $no = 1; foreach ($suku_cadang as $row): ?>
+                <?php $no = 1; foreach ($sukuCadang as $row): ?>
                 <tr>
                     <td><?= $no++ ?></td>
                     <td><?= esc($row['kode']) ?></td>

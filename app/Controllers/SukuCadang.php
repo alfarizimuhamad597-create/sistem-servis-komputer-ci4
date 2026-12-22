@@ -6,35 +6,44 @@ use App\Models\SukuCadangModel;
 
 class SukuCadang extends BaseController
 {
-    protected $sukuCadangModel;
+    protected SukuCadangModel $model;
 
     public function __construct()
     {
-        $this->sukuCadangModel = new SukuCadangModel();
+        $this->model = new SukuCadangModel();
     }
 
     public function index()
     {
-        $data = [
-            'title'       => 'Pengelolaan Suku Cadang',
-            'suku_cadang' => $this->sukuCadangModel->findAll(),
-        ];
-        return view('suku_cadang/index', $data);
+        return view('suku_cadang/index', [
+            'title'       => 'Suku Cadang',
+            'sukuCadang'  => $this->model->orderBy('id', 'DESC')->findAll(),
+        ]);
     }
 
     public function create()
     {
-        $data = ['title' => 'Tambah Suku Cadang'];
-        return view('suku_cadang/create', $data);
+        return view('suku_cadang/create', ['title' => 'Tambah Suku Cadang']);
     }
 
     public function store()
     {
-        $this->sukuCadangModel->save([
-            'kode'  => $this->request->getPost('kode'),
-            'nama'  => $this->request->getPost('nama'),
-            'harga' => $this->request->getPost('harga'),
-            'stok'  => $this->request->getPost('stok'),
+        $rules = [
+            'kode'  => 'required|max_length[30]|is_unique[suku_cadang.kode]',
+            'nama'  => 'required|min_length[3]|max_length[120]',
+            'harga' => 'required|numeric|greater_than_equal_to[0]',
+            'stok'  => 'required|integer|greater_than_equal_to[0]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $this->model->save([
+            'kode'  => strtoupper(trim((string) $this->request->getPost('kode'))),
+            'nama'  => trim((string) $this->request->getPost('nama')),
+            'harga' => (float) $this->request->getPost('harga'),
+            'stok'  => (int) $this->request->getPost('stok'),
         ]);
 
         return redirect()->to('/suku-cadang')->with('success', 'Data suku cadang berhasil ditambahkan.');
@@ -42,21 +51,39 @@ class SukuCadang extends BaseController
 
     public function edit($id)
     {
-        $data = [
-            'title'       => 'Edit Suku Cadang',
-            'suku_cadang' => $this->sukuCadangModel->find($id),
-        ];
-        return view('suku_cadang/edit', $data);
+        $row = $this->model->find($id);
+        if (! $row) {
+            return redirect()->to('/suku-cadang')->with('error', 'Data suku cadang tidak ditemukan.');
+        }
+
+        return view('suku_cadang/edit', [
+            'title'      => 'Ubah Suku Cadang',
+            'sukuCadang' => $row,
+        ]);
     }
 
     public function update($id)
     {
-        $this->sukuCadangModel->save([
-            'id'    => $id,
-            'kode'  => $this->request->getPost('kode'),
-            'nama'  => $this->request->getPost('nama'),
-            'harga' => $this->request->getPost('harga'),
-            'stok'  => $this->request->getPost('stok'),
+        if (! $this->model->find($id)) {
+            return redirect()->to('/suku-cadang')->with('error', 'Data suku cadang tidak ditemukan.');
+        }
+
+        $rules = [
+            'kode'  => "required|max_length[30]|is_unique[suku_cadang.kode,id,{$id}]",
+            'nama'  => 'required|min_length[3]|max_length[120]',
+            'harga' => 'required|numeric|greater_than_equal_to[0]',
+            'stok'  => 'required|integer|greater_than_equal_to[0]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $this->model->update($id, [
+            'kode'  => strtoupper(trim((string) $this->request->getPost('kode'))),
+            'nama'  => trim((string) $this->request->getPost('nama')),
+            'harga' => (float) $this->request->getPost('harga'),
+            'stok'  => (int) $this->request->getPost('stok'),
         ]);
 
         return redirect()->to('/suku-cadang')->with('success', 'Data suku cadang berhasil diperbarui.');
@@ -64,7 +91,12 @@ class SukuCadang extends BaseController
 
     public function delete($id)
     {
-        $this->sukuCadangModel->delete($id);
+        if (! $this->model->find($id)) {
+            return redirect()->to('/suku-cadang')->with('error', 'Data suku cadang tidak ditemukan.');
+        }
+
+        $this->model->delete($id);
+
         return redirect()->to('/suku-cadang')->with('success', 'Data suku cadang berhasil dihapus.');
     }
 }

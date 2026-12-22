@@ -6,34 +6,42 @@ use App\Models\PelangganModel;
 
 class Pelanggan extends BaseController
 {
-    protected $pelangganModel;
+    protected PelangganModel $model;
 
     public function __construct()
     {
-        $this->pelangganModel = new PelangganModel();
+        $this->model = new PelangganModel();
     }
 
     public function index()
     {
-        $data = [
-            'title'     => 'Pengelolaan Pelanggan',
-            'pelanggan' => $this->pelangganModel->findAll(),
-        ];
-        return view('pelanggan/index', $data);
+        return view('pelanggan/index', [
+            'title'     => 'Pelanggan',
+            'pelanggan' => $this->model->orderBy('id', 'DESC')->findAll(),
+        ]);
     }
 
     public function create()
     {
-        $data = ['title' => 'Tambah Pelanggan'];
-        return view('pelanggan/create', $data);
+        return view('pelanggan/create', ['title' => 'Tambah Pelanggan']);
     }
 
     public function store()
     {
-        $this->pelangganModel->save([
-            'nama'       => $this->request->getPost('nama'),
-            'no_telepon' => $this->request->getPost('no_telepon'),
-            'alamat'     => $this->request->getPost('alamat'),
+        $rules = [
+            'nama'       => 'required|min_length[3]|max_length[100]',
+            'no_telepon' => 'required|min_length[8]|max_length[20]',
+            'alamat'     => 'required|min_length[5]|max_length[255]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $this->model->save([
+            'nama'       => trim((string) $this->request->getPost('nama')),
+            'no_telepon' => trim((string) $this->request->getPost('no_telepon')),
+            'alamat'     => trim((string) $this->request->getPost('alamat')),
         ]);
 
         return redirect()->to('/pelanggan')->with('success', 'Data pelanggan berhasil ditambahkan.');
@@ -41,20 +49,37 @@ class Pelanggan extends BaseController
 
     public function edit($id)
     {
-        $data = [
-            'title'     => 'Edit Pelanggan',
-            'pelanggan' => $this->pelangganModel->find($id),
-        ];
-        return view('pelanggan/edit', $data);
+        $row = $this->model->find($id);
+        if (! $row) {
+            return redirect()->to('/pelanggan')->with('error', 'Data pelanggan tidak ditemukan.');
+        }
+
+        return view('pelanggan/edit', [
+            'title'     => 'Ubah Pelanggan',
+            'pelanggan' => $row,
+        ]);
     }
 
     public function update($id)
     {
-        $this->pelangganModel->save([
-            'id'         => $id,
-            'nama'       => $this->request->getPost('nama'),
-            'no_telepon' => $this->request->getPost('no_telepon'),
-            'alamat'     => $this->request->getPost('alamat'),
+        if (! $this->model->find($id)) {
+            return redirect()->to('/pelanggan')->with('error', 'Data pelanggan tidak ditemukan.');
+        }
+
+        $rules = [
+            'nama'       => 'required|min_length[3]|max_length[100]',
+            'no_telepon' => 'required|min_length[8]|max_length[20]',
+            'alamat'     => 'required|min_length[5]|max_length[255]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $this->model->update($id, [
+            'nama'       => trim((string) $this->request->getPost('nama')),
+            'no_telepon' => trim((string) $this->request->getPost('no_telepon')),
+            'alamat'     => trim((string) $this->request->getPost('alamat')),
         ]);
 
         return redirect()->to('/pelanggan')->with('success', 'Data pelanggan berhasil diperbarui.');
@@ -62,7 +87,12 @@ class Pelanggan extends BaseController
 
     public function delete($id)
     {
-        $this->pelangganModel->delete($id);
+        if (! $this->model->find($id)) {
+            return redirect()->to('/pelanggan')->with('error', 'Data pelanggan tidak ditemukan.');
+        }
+
+        $this->model->delete($id);
+
         return redirect()->to('/pelanggan')->with('success', 'Data pelanggan berhasil dihapus.');
     }
 }

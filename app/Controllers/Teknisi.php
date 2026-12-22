@@ -6,35 +6,44 @@ use App\Models\TeknisiModel;
 
 class Teknisi extends BaseController
 {
-    protected $teknisiModel;
+    protected TeknisiModel $model;
 
     public function __construct()
     {
-        $this->teknisiModel = new TeknisiModel();
+        $this->model = new TeknisiModel();
     }
 
     public function index()
     {
-        $data = [
-            'title'   => 'Pengelolaan Teknisi',
-            'teknisi' => $this->teknisiModel->findAll(),
-        ];
-        return view('teknisi/index', $data);
+        return view('teknisi/index', [
+            'title'   => 'Teknisi',
+            'teknisi' => $this->model->orderBy('id', 'DESC')->findAll(),
+        ]);
     }
 
     public function create()
     {
-        $data = ['title' => 'Tambah Teknisi'];
-        return view('teknisi/create', $data);
+        return view('teknisi/create', ['title' => 'Tambah Teknisi']);
     }
 
     public function store()
     {
-        $this->teknisiModel->save([
-            'nama'         => $this->request->getPost('nama'),
-            'no_telepon'   => $this->request->getPost('no_telepon'),
-            'spesialisasi' => $this->request->getPost('spesialisasi'),
-            'status'       => $this->request->getPost('status'),
+        $rules = [
+            'nama'         => 'required|min_length[3]|max_length[100]',
+            'no_telepon'   => 'required|min_length[8]|max_length[20]',
+            'spesialisasi' => 'required|min_length[3]|max_length[100]',
+            'status'       => 'required|in_list[aktif,tidak aktif,Aktif,Tidak Aktif]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $this->model->save([
+            'nama'         => trim((string) $this->request->getPost('nama')),
+            'no_telepon'   => trim((string) $this->request->getPost('no_telepon')),
+            'spesialisasi' => trim((string) $this->request->getPost('spesialisasi')),
+            'status'       => strtolower((string) $this->request->getPost('status')),
         ]);
 
         return redirect()->to('/teknisi')->with('success', 'Data teknisi berhasil ditambahkan.');
@@ -42,21 +51,39 @@ class Teknisi extends BaseController
 
     public function edit($id)
     {
-        $data = [
-            'title'   => 'Edit Teknisi',
-            'teknisi' => $this->teknisiModel->find($id),
-        ];
-        return view('teknisi/edit', $data);
+        $row = $this->model->find($id);
+        if (! $row) {
+            return redirect()->to('/teknisi')->with('error', 'Data teknisi tidak ditemukan.');
+        }
+
+        return view('teknisi/edit', [
+            'title'   => 'Ubah Teknisi',
+            'teknisi' => $row,
+        ]);
     }
 
     public function update($id)
     {
-        $this->teknisiModel->save([
-            'id'           => $id,
-            'nama'         => $this->request->getPost('nama'),
-            'no_telepon'   => $this->request->getPost('no_telepon'),
-            'spesialisasi' => $this->request->getPost('spesialisasi'),
-            'status'       => $this->request->getPost('status'),
+        if (! $this->model->find($id)) {
+            return redirect()->to('/teknisi')->with('error', 'Data teknisi tidak ditemukan.');
+        }
+
+        $rules = [
+            'nama'         => 'required|min_length[3]|max_length[100]',
+            'no_telepon'   => 'required|min_length[8]|max_length[20]',
+            'spesialisasi' => 'required|min_length[3]|max_length[100]',
+            'status'       => 'required|in_list[aktif,tidak aktif,Aktif,Tidak Aktif]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()));
+        }
+
+        $this->model->update($id, [
+            'nama'         => trim((string) $this->request->getPost('nama')),
+            'no_telepon'   => trim((string) $this->request->getPost('no_telepon')),
+            'spesialisasi' => trim((string) $this->request->getPost('spesialisasi')),
+            'status'       => strtolower((string) $this->request->getPost('status')),
         ]);
 
         return redirect()->to('/teknisi')->with('success', 'Data teknisi berhasil diperbarui.');
@@ -64,7 +91,12 @@ class Teknisi extends BaseController
 
     public function delete($id)
     {
-        $this->teknisiModel->delete($id);
+        if (! $this->model->find($id)) {
+            return redirect()->to('/teknisi')->with('error', 'Data teknisi tidak ditemukan.');
+        }
+
+        $this->model->delete($id);
+
         return redirect()->to('/teknisi')->with('success', 'Data teknisi berhasil dihapus.');
     }
 }

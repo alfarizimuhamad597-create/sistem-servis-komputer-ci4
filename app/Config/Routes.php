@@ -5,6 +5,10 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('/', 'Pengguna::index');
 
+//Menjalankan Dashboard
+$routes->get('/', 'Dashboard::index');
+$routes->get('dashboard', 'Dashboard::index');
+
 // Routes Pengguna
 $routes->group('pengguna', function($routes) {
     $routes->get('/', 'Pengguna::index');
