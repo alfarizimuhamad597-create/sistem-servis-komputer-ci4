@@ -3,14 +3,13 @@
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
-$routes->get('/', 'Pengguna::index');
 
-//Menjalankan Dashboard
+// Menjalankan Dashboard
 $routes->get('/', 'Dashboard::index');
 $routes->get('dashboard', 'Dashboard::index');
 
 // Routes Pengguna
-$routes->group('pengguna', function($routes) {
+$routes->group('pengguna', function ($routes) {
     $routes->get('/', 'Pengguna::index');
     $routes->get('create', 'Pengguna::create');
     $routes->post('store', 'Pengguna::store');
@@ -20,7 +19,7 @@ $routes->group('pengguna', function($routes) {
 });
 
 // Routes Teknisi
-$routes->group('teknisi', function($routes) {
+$routes->group('teknisi', function ($routes) {
     $routes->get('/', 'Teknisi::index');
     $routes->get('create', 'Teknisi::create');
     $routes->post('store', 'Teknisi::store');
@@ -30,7 +29,7 @@ $routes->group('teknisi', function($routes) {
 });
 
 // Routes Suku Cadang
-$routes->group('suku-cadang', function($routes) {
+$routes->group('suku-cadang', function ($routes) {
     $routes->get('/', 'SukuCadang::index');
     $routes->get('create', 'SukuCadang::create');
     $routes->post('store', 'SukuCadang::store');
@@ -40,7 +39,7 @@ $routes->group('suku-cadang', function($routes) {
 });
 
 // Routes Pelanggan
-$routes->group('pelanggan', function($routes) {
+$routes->group('pelanggan', function ($routes) {
     $routes->get('/', 'Pelanggan::index');
     $routes->get('create', 'Pelanggan::create');
     $routes->post('store', 'Pelanggan::store');
@@ -50,7 +49,7 @@ $routes->group('pelanggan', function($routes) {
 });
 
 // Routes Perangkat
-$routes->group('perangkat', function($routes) {
+$routes->group('perangkat', function ($routes) {
     $routes->get('/', 'Perangkat::index');
     $routes->get('create', 'Perangkat::create');
     $routes->post('store', 'Perangkat::store');
@@ -58,4 +57,3 @@ $routes->group('perangkat', function($routes) {
     $routes->post('update/(:num)', 'Perangkat::update/$1');
     $routes->get('delete/(:num)', 'Perangkat::delete/$1');
 });
-
